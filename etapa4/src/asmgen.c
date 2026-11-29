@@ -319,6 +319,15 @@ void asmgen_instr(asmgen_ctx_t *ctx, const tac_instr_t *instr)
          */
         case TAC_LT: case TAC_GT: case TAC_LE:
         case TAC_GE: case TAC_EQ: case TAC_NE: {
+            char *a = asmgen_operand(ctx, instr->arg1);
+            char *b = asmgen_operand(ctx, instr->arg2);
+            char *d = asmgen_operand(ctx, instr->result);
+            fprintf(out, "    movq    %s, %%rax\n", a);
+            fprintf(out, "    cmpq    %s, %%rax\n", b);
+            fprintf(out, "    %s    %%al\n", relop_setcc(instr->op));
+            fprintf(out, "    movzbq  %%al, %%rax\n");
+            fprintf(out, "    movq    %%rax, %s\n", d);
+            free(a); free(b); free(d);
             break;
         }
 
