@@ -169,6 +169,12 @@ static void asmgen_call(asmgen_ctx_t *ctx, const tac_instr_t *call_instr,
      *      fprintf(out, "    movq    %s, %s\n", src, arg_regs[i]);
      *   3. Libere src com free().
      */
+    int limit = nparams < n_arg_regs ? nparams : n_arg_regs;
+    for (int i = 0; i < limit; i++) {
+        char *src = asmgen_operand(ctx, params[i]);
+        fprintf(out, "    movq    %s, %s\n", src, arg_regs[i]);
+        free(src);
+    }
 
     /* Argumentos excedentes na pilha (fornecido pronto para funções com > 6 args) */
     int extra = nparams > n_arg_regs ? nparams - n_arg_regs : 0;
@@ -195,7 +201,11 @@ static void asmgen_call(asmgen_ctx_t *ctx, const tac_instr_t *call_instr,
      *   Obtenha o operando de destino com asmgen_operand(ctx, call_instr->result),
      *   emita "    movq    %%rax, %s\n" e libere com free().
      */
-    /* TODO-E4-C: implemente a recuperação de retorno aqui */
+    if (call_instr->result != NULL) {
+        char *dst = asmgen_operand(ctx, call_instr->result);
+        fprintf(out, "    movq    %%rax, %s\n", dst);
+        free(dst);
+    }
 }
 
 /* -----------------------------------------------------------------------
